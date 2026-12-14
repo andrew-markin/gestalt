@@ -1,7 +1,4 @@
 import Vue from 'vue'
-import VueI18n from 'vue-i18n'
-
-Vue.use(VueI18n)
 
 const messages = {}
 const locales = require.context('./locales', true, /[A-Za-z0-9-_,\s]+\.json$/i)
@@ -27,8 +24,29 @@ export const preferLocale = (value) => {
   else localStorage.removeItem(LOCALE_KEY)
 }
 
-export default new VueI18n({
-  locale: localStorage.getItem(LOCALE_KEY) || navigatorLocale || 'en',
-  fallbackLocale: 'en',
-  messages
+// A tiny stand-in for vue-i18n (dropped over its unpatchable in Vue 2
+// prototype pollution advisory): the app only needs flat dictionaries, the
+// current locale and the list of available ones
+const state = Vue.observable({
+  locale: localStorage.getItem(LOCALE_KEY) || navigatorLocale || 'en'
 })
+
+const i18n = {
+  get locale () {
+    return state.locale
+  },
+  set locale (value) {
+    state.locale = value
+  },
+  get availableLocales () {
+    return Object.keys(messages)
+  },
+  t (key, locale) {
+    const dictionary = messages[locale || state.locale] || messages.en
+    return dictionary[key] !== undefined ? dictionary[key] : key
+  }
+}
+
+Vue.prototype.$i18n = i18n
+
+export default i18n
