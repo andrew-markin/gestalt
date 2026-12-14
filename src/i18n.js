@@ -48,5 +48,7 @@ const i18n = {
 }
 
 Vue.prototype.$i18n = i18n
+// Like vue-i18n did, expose $t directly on the prototype for templates
+Vue.prototype.$t = i18n.t
 
 export default i18n
